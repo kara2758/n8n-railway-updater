@@ -1,0 +1,33 @@
+name: Update n8n on Railway
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'  # Her Pazartesi 03:00 UTC
+  workflow_dispatch:      # Manuel tetikleme butonu
+
+jobs:
+  redeploy-n8n:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Redeploy n8n main instance
+        run: |
+          curl -s -X POST "https://backboard.railway.com/graphql/v2" \
+            -H "Authorization: Bearer ${{ secrets.RAILWAY_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            --data-raw '{
+              "query": "mutation { serviceInstanceRedeploy(serviceId: \"8c5a62e8-1d3c-4960-bfa5-4430acdd6808\", environmentId: \"c0aeb7db-f7b8-4519-9e95-239c6632c9d6\") }"
+            }'
+          echo "n8n main instance redeploy tetiklendi"
+
+      - name: Redeploy n8n worker
+        run: |
+          curl -s -X POST "https://backboard.railway.com/graphql/v2" \
+            -H "Authorization: Bearer ${{ secrets.RAILWAY_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            --data-raw '{
+              "query": "mutation { serviceInstanceRedeploy(serviceId: \"b32abae5-ad8d-4585-a7a0-33daa3cb6f86\", environmentId: \"c0aeb7db-f7b8-4519-9e95-239c6632c9d6\") }"
+            }'
+          echo "n8n worker redeploy tetiklendi"
+
+      - name: Tamamlandi
+        run: echo "n8n guncelleme tamamlandi - $(date)"
